@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serenity Spa · Reserva tu cita</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold:        #C9A96E;
+      --gold-dark:   #A07840;
+      --gold-deeper: #7A5A28;
+      --gold-light:  #E8D4A8;
+      --gold-pale:   #FAF4E8;
+      --gold-subtle: #F3E8D0;
+      --charcoal:    #2C2418;
+      --warm-gray:   #6B5F4E;
+      --white:       #FFFFFF;
+      --radius-sm:   6px;
+      --radius-md:   10px;
+      --radius-lg:   16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Jost', sans-serif;
+      color: var(--charcoal);
+      background: #F5EDD8;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ── Fondo textura hexagonal sutil ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse at 20% 10%, rgba(201,169,110,0.18) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 90%, rgba(160,120,64,0.13) 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 2.5rem 1rem 3rem;
+    }
+
+    /* ════════════════ HEADER ════════════════ */
+    .spa-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      animation: fadeDown 0.7s ease both;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      margin-bottom: 0.6rem;
+    }
+
+    .spa-name-top {
+      font-family: 'Jost', sans-serif;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      color: var(--gold-dark);
+      margin-top: 8px;
+    }
+
+    .spa-name-bottom {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 44px;
+      font-weight: 400;
+      letter-spacing: 12px;
+      color: var(--gold-deeper);
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .gold-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0.9rem auto;
+      width: 220px;
+    }
+    .gold-divider::before, .gold-divider::after {
+      content: '';
+      flex: 1;
+      height: 0.5px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+    }
+    .gold-diamond {
+      width: 6px; height: 6px;
+      background: var(--gold);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    .spa-tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      font-style: italic;
+      color: var(--warm-gray);
+      letter-spacing: 0.5px;
+    }
+
+    /* ════════════════ CARD ════════════════ */
+    .booking-card {
+      background: var(--white);
+      border: 0.5px solid var(--gold-light);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(122,90,40,0.12), 0 2px 8px rgba(122,90,40,0.07);
+      animation: fadeUp 0.7s 0.15s ease both;
+    }
+
+    /* ── Steps ── */
+    .step-bar {
+      display: flex;
+      border-bottom: 0.5px solid var(--gold-light);
+      background: var(--gold-pale);
+    }
+    .step {
+      flex: 1;
+      padding: 11px 4px;
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #B0A090;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: color 0.2s;
+    }
+    .step.active { color: var(--gold-deeper); font-weight: 500; }
+    .step.done   { color: var(--gold); }
+    .step-num {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 0.5px solid currentColor;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; flex-shrink: 0;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .step.active .step-num { background: var(--gold); border-color: var(--gold); color: white; }
+    .step.done   .step-num { background: var(--gold-light); border-color: var(--gold-light); color: var(--gold-deeper); }
+
+    /* ── Section label ── */
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold-dark);
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+
+    /* ════════════════ SERVICES ════════════════ */
+    .services-section {
+      padding: 1.4rem 1.5rem;
+      border-bottom: 0.5px solid var(--gold-light);
+    }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+    .service-card {
+      border: 0.5px solid var(--gold-light);
+      border-radius: var(--radius-md);
+      padding: 14px 8px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s;
+      background: var(--white);
+      user-select: none;
+    }
+    .service-card:hover  { background: var(--gold-pale); border-color: var(--gold); }
+    .service-card.sel-svc { background: var(--gold-pale); border: 1.5px solid var(--gold); }
+    .svc-icon     { font-size: 22px; color: var(--gold); margin-bottom: 7px; display: block; }
+    .svc-name     { font-size: 11px; font-weight: 500; color: var(--gold-deeper); margin-bottom: 2px; letter-spacing: 0.4px; }
+    .svc-duration { font-size: 10px; color: var(--warm-gray); }
+
+    /* ════════════════ CALENDAR ════════════════ */
+    #cal-section { transition: opacity 0.3s; }
+
+    .cal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.5rem;
+      border-bottom: 0.5px solid var(--gold-light);
+    }
+    .cal-month {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 19px; font-weight: 400;
+      color: var(--gold-deeper); letter-spacing: 1px;
+    }
+    .cal-nav {
+      background: none;
+      border: 0.5px solid var(--gold-light);
+      border-radius: var(--radius-sm);
+      width: 34px; height: 34px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gold-dark); font-size: 17px;
+      transition: all 0.15s;
+    }
+    .cal-nav:hover { background: var(--gold-pale); border-color: var(--gold); }
+
+    .cal-grid { padding: 1rem 1.5rem 1.2rem; }
+    .cal-weekdays {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      margin-bottom: 6px;
+    }
+    .cal-weekday {
+      text-align: center;
+      font-size: 10px; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--gold); padding: 6px 0;
+    }
+    .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      cursor: pointer;
+      border: 0.5px solid transparent;
+      transition: all 0.14s;
+      gap: 3px;
+      user-select: none;
+    }
+    .cal-day.empty, .cal-day.past, .cal-day.closed { cursor: not-allowed; }
+    .cal-day.past, .cal-day.closed { color: #C8B89A; }
+    .cal-day.available { color: var(--charcoal); }
+    .cal-day.available:hover { background: var(--gold-pale); border-color: var(--gold-light); }
+    .cal-day.selected { background: var(--gold); color: white; border-color: var(--gold); }
+    .cal-day.today { border-color: var(--gold-light); font-weight: 600; }
+    .avail-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); opacity: 0.65; }
+    .cal-day.selected .avail-dot { background: rgba(255,255,255,0.55); }
+
+    /* ════════════════ TIME SLOTS ════════════════ */
+    .time-section-wrap {
+      border-top: 0.5px solid var(--gold-light);
+      padding: 1.2rem 1.5rem;
+      background: var(--gold-pale);
+    }
+    .info-band {
+      display: flex; align-items: center; gap: 7px;
+      padding: 7px 12px;
+      background: var(--gold-subtle);
+      border: 0.5px solid var(--gold-light);
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.9rem;
+      font-size: 11px; color: var(--gold-deeper);
+    }
+    .time-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .time-slot {
+      padding: 10px 4px; text-align: center; font-size: 12px;
+      border: 0.5px solid var(--gold-light);
+      border-radius: var(--radius-sm);
+      cursor: pointer; transition: all 0.15s;
+      color: var(--warm-gray); background: var(--white);
+      user-select: none;
+    }
+    .time-slot:hover { border-color: var(--gold); color: var(--gold-deeper); }
+    .time-slot.sel-time { background: var(--gold); border-color: var(--gold); color: white; }
+
+    /* ════════════════ FORM ════════════════ */
+    .form-section {
+      border-top: 0.5px solid var(--gold-light);
+      padding: 1.3rem 1.5rem;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-dark); font-weight: 500; }
+    .form-input {
+      padding: 10px 12px;
+      border: 0.5px solid var(--gold-light);
+      border-radius: var(--radius-sm);
+      font-family: 'Jost', sans-serif;
+      font-size: 13px; color: var(--charcoal);
+      background: var(--white);
+      transition: border-color 0.15s; outline: none;
+    }
+    .form-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,169,110,0.12); }
+    .form-input::placeholder { color: #C0AD95; }
+
+    /* ════════════════ SUMMARY BAR ════════════════ */
+    .sel-summary-bar {
+      display: none; align-items: center; flex-wrap: wrap; gap: 6px;
+      padding: 10px 1.5rem;
+      background: var(--gold-pale);
+      border-top: 0.5px solid var(--gold-light);
+      border-bottom: 0.5px solid var(--gold-light);
+    }
+    .sel-summary-bar.visible { display: flex; }
+    .sel-pill {
+      background: var(--gold-light); color: var(--gold-deeper);
+      padding: 3px 11px; border-radius: 999px; font-size: 11px;
+    }
+
+    /* ════════════════ PAYMENT ════════════════ */
+    .payment-section { border-top: 0.5px solid var(--gold-light); padding: 1.3rem 1.5rem; }
+    .payment-row { display: flex; align-items: flex-start; gap: 1rem; }
+    .payment-icon {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--gold-pale); border: 0.5px solid var(--gold-light);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 19px; color: var(--gold-dark);
+    }
+    .payment-info { flex: 1; }
+    .payment-title { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+    .payment-desc  { font-size: 12px; color: var(--warm-gray); line-height: 1.55; }
+    .payment-amount {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px; font-weight: 400; color: var(--gold-deeper);
+      white-space: nowrap; align-self: center;
+    }
+
+    /* ════════════════ CLIP BUTTON ════════════════ */
+    .clip-btn {
+      width: calc(100% - 3rem);
+      margin: 1rem 1.5rem 0.5rem;
+      padding: 15px;
+      background: var(--gold);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: 'Jost', sans-serif;
+      font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.1s;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .clip-btn:hover:not(:disabled) { background: var(--gold-dark); transform: translateY(-1px); }
+    .clip-btn:active:not(:disabled) { transform: translateY(0); }
+    .clip-btn:disabled { background: var(--gold-light); color: var(--gold-dark); cursor: not-allowed; transform: none; }
+    .clip-badge {
+      background: white; border-radius: 4px;
+      padding: 2px 7px; font-size: 11px; font-weight: 700;
+      color: #FF4F00; letter-spacing: 1px; font-family: 'Jost', sans-serif;
+    }
+
+    .clip-note {
+      text-align: center; font-size: 11px; color: var(--warm-gray);
+      margin: 0 1.5rem 1.5rem;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .clip-note i { color: var(--gold); font-size: 13px; }
+
+    /* ════════════════ SUCCESS ════════════════ */
+    .success-view {
+      display: none; flex-direction: column;
+      align-items: center; padding: 3.5rem 2rem;
+      text-align: center; gap: 1.1rem;
+    }
+    .success-view.visible { display: flex; }
+    .success-ring {
+      width: 76px; height: 76px; border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 0.3rem;
+      animation: popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275) both;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.4); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+    .success-ring i { font-size: 32px; color: var(--gold); }
+    .success-title  { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 300; font-style: italic; color: var(--gold-deeper); }
+    .success-sub    { font-size: 13px; color: var(--warm-gray); line-height: 1.75; max-width: 320px; }
+    .success-badge  {
+      background: var(--gold-pale); border: 0.5px solid var(--gold-light);
+      border-radius: var(--radius-md); padding: 11px 22px;
+      font-size: 12px; color: var(--gold-deeper);
+      display: flex; align-items: center; gap: 8px; margin-top: 0.3rem;
+    }
+
+    /* ════════════════ FOOTER ════════════════ */
+    .page-footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 11px;
+      color: var(--warm-gray);
+      letter-spacing: 1px;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+
+    /* ════════════════ RESPONSIVE ════════════════ */
+    @media (max-width: 480px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+      .time-slots    { grid-template-columns: repeat(3, 1fr); }
+      .form-row      { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: auto; }
+      .spa-name-bottom { font-size: 36px; letter-spacing: 8px; }
+      .step span { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- ── HEADER ── -->
+  <header class="spa-header">
+    <div class="logo-wrap">
+      <svg width="120" height="105" viewBox="0 0 120 105" xmlns="http://www.w3.org/2000/svg" aria-label="Serenity Spa logo">
+        <!-- Luna creciente -->
+        <path d="M60 3 C53 3 48 8 48 15 C48 22 53 27 60 27 C55 24 53 20 53 15 C53 10 55 6 60 3Z" fill="#A07840"/>
+        <!-- Arco izquierdo -->
+        <path d="M36 35 C25 44 25 58 36 67" fill="none" stroke="#A07840" stroke-width="3.8" stroke-linecap="round"/>
+        <!-- Arco derecho -->
+        <path d="M84 35 C95 44 95 58 84 67" fill="none" stroke="#A07840" stroke-width="3.8" stroke-linecap="round"/>
+        <!-- Círculo cabeza -->
+        <circle cx="60" cy="51" r="15" fill="none" stroke="#A07840" stroke-width="3.5"/>
+        <!-- Punto central -->
+        <circle cx="60" cy="51" r="4" fill="#C9A96E"/>
+        <!-- Línea cuerpo -->
+        <line x1="60" y1="66" x2="60" y2="80" stroke="#A07840" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- Lazo izquierdo -->
+        <path d="M60 80 C54 74 40 72 34 80 C28 88 34 99 43 99 C52 99 58 91 60 86" fill="none" stroke="#A07840" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Lazo derecho -->
+        <path d="M60 80 C66 74 80 72 86 80 C92 88 86 99 77 99 C68 99 62 91 60 86" fill="none" stroke="#A07840" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="spa-name-top">Serenity</span>
+      <span class="spa-name-bottom">SPA</span>
+    </div>
+    <div class="gold-divider"><div class="gold-diamond"></div></div>
+    <p class="spa-tagline">Reserva tu momento de bienestar</p>
+  </header>
+
+  <!-- ── BOOKING CARD ── -->
+  <main class="booking-card" id="booking-card">
+
+    <div class="step-bar">
+      <div class="step active" id="step1"><div class="step-num">1</div><span>Servicio</span></div>
+      <div class="step"        id="step2"><div class="step-num">2</div><span>Fecha</span></div>
+      <div class="step"        id="step3"><div class="step-num">3</div><span>Datos</span></div>
+      <div class="step"        id="step4"><div class="step-num">4</div><span>Pago</span></div>
+    </div>
+
+    <div id="booking-view">
+
+      <!-- SERVICIOS -->
+      <section class="services-section" aria-label="Selección de servicio">
+        <p class="section-label">Selecciona un servicio</p>
+        <div class="services-grid" id="services-grid"></div>
+      </section>
+
+      <!-- CALENDARIO -->
+      <section id="cal-section" style="opacity:0.35;pointer-events:none;" aria-label="Selección de fecha">
+        <div class="cal-header">
+          <button class="cal-nav" id="prev-btn" aria-label="Mes anterior"><i class="ti ti-chevron-left"></i></button>
+          <span class="cal-month" id="cal-month-label"></span>
+          <button class="cal-nav" id="next-btn" aria-label="Mes siguiente"><i class="ti ti-chevron-right"></i></button>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-weekdays">
+            <div class="cal-weekday">Lu</div><div class="cal-weekday">Ma</div>
+            <div class="cal-weekday">Mi</div><div class="cal-weekday">Ju</div>
+            <div class="cal-weekday">Vi</div><div class="cal-weekday">Sá</div>
+            <div class="cal-weekday" style="color:#C0AD95">Do</div>
+          </div>
+          <div class="cal-days" id="cal-days"></div>
+        </div>
+      </section>
+
+      <!-- HORARIOS -->
+      <section id="time-section" style="display:none;" aria-label="Selección de horario">
+        <div class="time-section-wrap">
+          <p class="section-label">Horarios disponibles</p>
+          <div class="info-band"><i class="ti ti-clock" style="font-size:14px;"></i><span id="sched-text"></span></div>
+          <div class="time-slots" id="time-slots"></div>
+        </div>
+      </section>
+
+      <!-- FORMULARIO -->
+      <section class="form-section" id="form-section" style="display:none;" aria-label="Tus datos">
+        <p class="section-label">Tus datos</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="inp-nombre">Nombre completo</label>
+            <input class="form-input" type="text" id="inp-nombre" placeholder="Tu nombre" autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inp-tel">Teléfono</label>
+            <input class="form-input" type="tel" id="inp-tel" placeholder="812 000 0000" autocomplete="tel" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="inp-email">Correo electrónico</label>
+            <input class="form-input" type="email" id="inp-email" placeholder="correo@ejemplo.com" autocomplete="email" />
+          </div>
+        </div>
+      </section>
+
+      <!-- RESUMEN -->
+      <div class="sel-summary-bar" id="sel-summary" aria-live="polite"></div>
+
+      <!-- PAGO -->
+      <section class="payment-section" aria-label="Información de pago">
+        <p class="section-label">Garantía de reserva</p>
+        <div class="payment-row">
+          <div class="payment-icon"><i class="ti ti-shield-check"></i></div>
+          <div class="payment-info">
+            <p class="payment-title">Anticipo requerido</p>
+            <p class="payment-desc">Se aplica al costo de tu servicio. Reembolsable con 24 hrs de anticipación.</p>
+          </div>
+          <div class="payment-amount">$200</div>
+        </div>
+      </section>
+
+      <button class="clip-btn" id="confirm-btn" disabled aria-label="Pagar anticipo con Clip">
+        Pagar anticipo con <span class="clip-badge">clip</span>
+      </button>
+      <p class="clip-note"><i class="ti ti-lock"></i> Pago seguro · Tarjeta de crédito o débito</p>
+
+    </div><!-- /booking-view -->
+
+    <!-- SUCCESS -->
+    <div class="success-view" id="success-view" aria-live="polite">
+      <div class="success-ring"><i class="ti ti-check"></i></div>
+      <p class="success-title">¡Cita confirmada!</p>
+      <p class="success-sub" id="success-detail"></p>
+      <div class="success-badge"><i class="ti ti-coin" style="font-size:17px;"></i> Anticipo de $200 MXN procesado con Clip</div>
+    </div>
+
+  </main><!-- /booking-card -->
+
+  <footer class="page-footer">
+    <p>© 2025 Serenity Spa · Todos los derechos reservados</p>
+  </footer>
+
+</div><!-- /page-wrap -->
+
+<script>
+  /* ═══════════════════════════════════════════
+     CONFIGURACIÓN — edita aquí tu link de Clip
+     ═══════════════════════════════════════════ */
+  const CLIP_URL = 'https://pay.clip.mx/TU-LINK-AQUI';
+  /* ════════════════════════════════════════════ */
+
+  const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                  'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+  const SERVICES = [
+    { id:'masaje',       name:'Masaje',       icon:'ti-hand-stop',  duration:'60 min' },
+    { id:'facial',       name:'Facial',       icon:'ti-sparkles',   duration:'45 min' },
+    { id:'aromaterapia', name:'Aromaterapia', icon:'ti-flame',      duration:'75 min' },
+    { id:'exfoliacion',  name:'Exfoliación',  icon:'ti-droplet',    duration:'50 min' },
+    { id:'reflexologia', name:'Reflexología', icon:'ti-shoe',       duration:'45 min' },
+    { id:'ritual',       name:'Ritual O',     icon:'ti-moon-stars', duration:'90 min' },
+  ];
+
+  const TIMES_LV  = ['10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'];
+  const TIMES_SAB = ['10:00','11:00','12:00'];
+
+  let today = new Date(); today.setHours(0,0,0,0);
+  let viewDate = new Date(today.getFullYear(), today.getMonth(), 1);
+  let selSvc = null, selDate = null, selTime = null;
+
+  const isSat = d => d.getDay() === 6;
+  const isSun = d => d.getDay() === 0;
+
+  /* Steps */
+  function setStep(a) {
+    for (let i = 1; i <= 4; i++) {
+      const s = document.getElementById('step' + i);
+      s.className = 'step' + (i < a ? ' done' : i === a ? ' active' : '');
+    }
+  }
+
+  /* Services */
+  function renderServices() {
+    const g = document.getElementById('services-grid');
+    g.innerHTML = '';
+    SERVICES.forEach(svc => {
+      const c = document.createElement('div');
+      c.className = 'service-card' + (selSvc === svc.id ? ' sel-svc' : '');
+      c.setAttribute('role', 'button');
+      c.setAttribute('tabindex', '0');
+      c.setAttribute('aria-label', svc.name + ', ' + svc.duration);
+      c.innerHTML = `<i class="ti ${svc.icon} svc-icon"></i>
+                     <div class="svc-name">${svc.name}</div>
+                     <div class="svc-duration">${svc.duration}</div>`;
+      const pick = () => {
+        selSvc = svc.id; renderServices();
+        const cs = document.getElementById('cal-section');
+        cs.style.opacity = '1'; cs.style.pointerEvents = 'auto';
+        setStep(2); updateSummary();
+      };
+      c.addEventListener('click', pick);
+      c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') pick(); });
+      g.appendChild(c);
+    });
+  }
+
+  /* Calendar */
+  function renderCalendar() {
+    const y = viewDate.getFullYear(), m = viewDate.getMonth();
+    document.getElementById('cal-month-label').textContent = MONTHS[m] + ' ' + y;
+    const el = document.getElementById('cal-days'); el.innerHTML = '';
+    let dow = new Date(y, m, 1).getDay(); dow = dow === 0 ? 6 : dow - 1;
+    for (let i = 0; i < dow; i++) {
+      const e = document.createElement('div'); e.className = 'cal-day empty'; el.appendChild(e);
+    }
+    const dim = new Date(y, m + 1, 0).getDate();
+    for (let d = 1; d <= dim; d++) {
+      const date = new Date(y, m, d);
+      const btn  = document.createElement('div');
+      const past   = date < today;
+      const sunday = isSun(date);
+      const isToday = date.getTime() === today.getTime();
+      const isSel   = selDate && date.getTime() === selDate.getTime();
+      const num = document.createElement('span'); num.textContent = d; btn.appendChild(num);
+      if (past || sunday) {
+        btn.className = 'cal-day ' + (sunday ? 'closed' : 'past');
+      } else {
+        btn.className = 'cal-day available' + (isToday ? ' today' : '') + (isSel ? ' selected' : '');
+        btn.setAttribute('role', 'button');
+        btn.setAttribute('tabindex', '0');
+        btn.setAttribute('aria-label', d + ' de ' + MONTHS[m]);
+        const dot = document.createElement('div'); dot.className = 'avail-dot'; btn.appendChild(dot);
+        const pick = () => {
+          if (!selSvc) return;
+          selDate = date; selTime = null;
+          renderCalendar(); renderTimes();
+          document.getElementById('time-section').style.display = 'block';
+          document.getElementById('form-section').style.display = 'none';
+          setStep(2); updateSummary();
+        };
+        btn.addEventListener('click', pick);
+        btn.addEventListener('keydown', e => { if (e.key === 'Enter') pick(); });
+      }
+      el.appendChild(btn);
+    }
+  }
+
+  /* Time slots */
+  function renderTimes() {
+    const el = document.getElementById('time-slots');
+    const sat = isSat(selDate);
+    const times = sat ? TIMES_SAB : TIMES_LV;
+    document.getElementById('sched-text').textContent =
+      sat ? 'Sábado · 10:00 – 13:00 hrs' : 'Lunes a viernes · 10:00 – 18:00 hrs';
+    el.innerHTML = '';
+    times.forEach(t => {
+      const s = document.createElement('div');
+      s.className = 'time-slot' + (selTime === t ? ' sel-time' : '');
+      s.textContent = t;
+      s.setAttribute('role', 'button'); s.setAttribute('tabindex', '0');
+      const pick = () => {
+        selTime = t; renderTimes();
+        document.getElementById('form-section').style.display = 'block';
+        setStep(3); updateSummary();
+        document.getElementById('form-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+      s.addEventListener('click', pick);
+      s.addEventListener('keydown', e => { if (e.key === 'Enter') pick(); });
+      el.appendChild(s);
+    });
+  }
+
+  /* Summary & button state */
+  function updateSummary() {
+    const bar = document.getElementById('sel-summary');
+    const btn = document.getElementById('confirm-btn');
+    const pills = [];
+    if (selSvc)  { const sv = SERVICES.find(x => x.id === selSvc); pills.push(`<span class="sel-pill">✦ ${sv.name}</span>`); }
+    if (selDate) { const d = selDate; pills.push(`<span class="sel-pill">📅 ${d.getDate()} de ${MONTHS[d.getMonth()]}</span>`); }
+    if (selTime) { pills.push(`<span class="sel-pill">🕐 ${selTime} hrs</span>`); }
+    if (pills.length) { bar.innerHTML = pills.join(''); bar.classList.add('visible'); }
+    else bar.classList.remove('visible');
+    const nombre = document.getElementById('inp-nombre').value.trim();
+    const email  = document.getElementById('inp-email').value.trim();
+    const ready  = selSvc && selDate && selTime && nombre && email;
+    btn.disabled = !ready;
+    if (ready) setStep(4);
+  }
+
+  ['inp-nombre','inp-email','inp-tel'].forEach(id =>
+    document.getElementById(id).addEventListener('input', updateSummary)
+  );
+
+  /* Nav */
+  document.getElementById('prev-btn').addEventListener('click', () => {
+    const min = new Date(today.getFullYear(), today.getMonth(), 1);
+    const prv = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
+    if (prv >= min) { viewDate = prv; renderCalendar(); }
+  });
+  document.getElementById('next-btn').addEventListener('click', () => {
+    viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
+    renderCalendar();
+  });
+
+  /* Confirm → open Clip */
+  document.getElementById('confirm-btn').addEventListener('click', () => {
+    const nombre = document.getElementById('inp-nombre').value.trim();
+    const email  = document.getElementById('inp-email').value.trim();
+    if (!selSvc || !selDate || !selTime || !nombre || !email) return;
+    const svc = SERVICES.find(x => x.id === selSvc);
+    const d   = selDate;
+    const dn  = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+    const ds  = dn[d.getDay()].charAt(0).toUpperCase() + dn[d.getDay()].slice(1)
+                + ', ' + d.getDate() + ' de ' + MONTHS[d.getMonth()]
+                + ' a las ' + selTime + ' hrs';
+    document.getElementById('success-detail').textContent =
+      `Hola ${nombre}, tu ${svc.name} está agendado para el ${ds}. Enviamos la confirmación a ${email}.`;
+    document.getElementById('booking-view').style.display = 'none';
+    document.getElementById('success-view').classList.add('visible');
+    window.open(CLIP_URL, '_blank');
+  });
+
+  /* Init */
+  renderServices();
+  renderCalendar();
+</script>
+</body>
+</html>
